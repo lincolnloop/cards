@@ -12,6 +12,7 @@ class StoreTest(CardsTestCase):
         store.DeckFiles('cutover').create('The cutover')
         path = store.home() / 'decks' / 'cutover'
         self.assertEqual((path / '.gitattributes').read_text(), 'events.jsonl merge=union\n')
+        self.assertIn('.lock', (path / '.gitignore').read_text())
         self.assertEqual(json.loads((path / 'deck.json').read_text())['title'], 'The cutover')
         with self.assertRaisesRegex(store.StoreError, 'already exists'):
             store.DeckFiles('cutover').create('Again')

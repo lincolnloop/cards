@@ -121,6 +121,7 @@ $CARDS_HOME (default $XDG_DATA_HOME/cards, or ~/.local/share/cards)
     deck.json            key, title, created
     events.jsonl         one event per line, append-only
     .gitattributes       events.jsonl merge=union
+    .gitignore           the lock file
 ```
 
 - **A deck is a log of events** (`event/1`): `add`, `mark`, `edit`, `note`, `link`, `unlink`.

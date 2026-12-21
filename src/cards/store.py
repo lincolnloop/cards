@@ -7,6 +7,7 @@ $CARDS_HOME (default $XDG_DATA_HOME/cards, or ~/.local/share/cards)
     deck.json            key, title, created
     events.jsonl         one event per line, append-only; the cards are derived from it
     .gitattributes       `events.jsonl merge=union`, for a deck kept in git
+    .gitignore           the lock file
 ```
 
 Every write to a deck happens under an exclusive lock on its folder, so sessions writing at the
@@ -121,6 +122,7 @@ class DeckFiles:
         self.path.mkdir(parents=True, exist_ok=True)
         write_json(self.path / 'deck.json', {'key': self.key, 'title': title, 'created': now()})
         (self.path / '.gitattributes').write_text('events.jsonl merge=union\n', encoding='utf-8')
+        (self.path / '.gitignore').write_text('.lock\n*.tmp\n', encoding='utf-8')
         self.events_path.touch()
 
     def update(self, title: str) -> None:

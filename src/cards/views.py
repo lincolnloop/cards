@@ -269,7 +269,7 @@ def check(deck: Deck) -> dict[str, Any]:
         if card.kind == 'question' and card.status == 'answered':
             if not any(rel in ('answers', 'resolves') for rel, _ in deck.incoming(card.id)):
                 found.append(f'{card.id} is answered, but no card answers it')
-        if card.kind == 'question' and card.cls == OPEN:
+        if card.kind == 'question' and card.unresolved:
             answering = [
                 c.id
                 for rel, c in deck.incoming(card.id)
