@@ -280,7 +280,7 @@ def check(deck: Deck) -> dict[str, Any]:
             ]
             if answering or chosen:
                 found.append(
-                    f'{card.id} is still open, but {", ".join(answering + chosen)} settles it'
+                    f'{card.id} is still {card.status}, but {", ".join(answering + chosen)} settles it'
                 )
         if card.kind == 'fact' and card.status == 'current' and not card.checked:
             found.append(f'{card.id} is a fact with no date it was checked')
