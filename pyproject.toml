@@ -1,5 +1,5 @@
 # cards is installed per developer as a uv tool, which puts the `cards` command on the PATH:
-#   uv tool install <path or git URL of this repository>
+#   uv tool install git+https://github.com/lincolnloop/cards
 # From a checkout, `uv run cards …` runs the same command in this repository's environment.
 # Standard library only: ask before adding a dependency.
 
@@ -8,6 +8,8 @@ name = 'cards'
 version = '0.0.0'
 description = 'Planning as cards: questions, facts, assumptions, decisions and requirements, linked'
 readme = 'README.md'
+license = 'MIT'
+license-files = ['LICENSE']
 requires-python = '>=3.12'
 dependencies = []
 
