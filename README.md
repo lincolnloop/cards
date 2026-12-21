@@ -101,7 +101,16 @@ cards shaky           # decisions on unsettled ground
 cards requirements    # to decide, conflicts, gaps, test sources
 cards check           # the deck's own problems, and cards to triage
 cards list --kind question --format markdown > questions.md
+cards html ~/Documents/cutover.html   # the whole deck as one page to browse
 ```
+
+`cards html` writes the deck as one self-contained page: a list on the left, filtered by kind and
+state or grouped as `next`, `shaky` and `check` group it, and the chosen card on the right with
+every card it links to and every card linking to it. Ids are links and the back button works, so
+you browse by following links rather than reading everything. The page needs no server or network;
+write it again to see changes. Write it outside the store and outside any hidden folder: Firefox
+installed as a snap can only open files in ordinary folders of your home directory, so it can't
+open `~/.local/share` (nor `/tmp`, which a snap sees as its own).
 
 Every view takes `--json`. See [docs/design.md](docs/design.md) for the model and the commands,
 and [docs/roadmap.md](docs/roadmap.md) for what's next.

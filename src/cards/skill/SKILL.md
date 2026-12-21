@@ -86,6 +86,8 @@ Read the views as JSON and answer in plain words, naming cards by id:
 - "Are the requirements consistent": `cards requirements`, then read the live requirements
   together for contradictions no link records, and propose `conflicts` links.
 - A report for a person: `--format markdown`, one document, or write it from the JSON.
+- To browse the deck: `cards html ~/Documents/<deck>.html` (never in a hidden folder), then
+  give the developer the path.
 
 `cards check` lists the deck's own problems: fix what you can (link the answer, mark the
 superseded card) and tell the developer the rest.

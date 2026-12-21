@@ -9,7 +9,7 @@ from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
-from . import __version__, model, render, store, views
+from . import __version__, model, page, render, store, views
 
 # The shared skills directory, in the home directory or a project, where the skill is installed;
 # and where each agent reads skills (in the home directory, in a project), as paper does.
@@ -128,6 +128,29 @@ def cmd_requirements(args: argparse.Namespace) -> str:
 def cmd_check(args: argparse.Namespace) -> str:
     files_, deck = _deck(args)
     return _out(args, _titled(files_, views.check(deck)), render.check_text)
+
+
+def _terminal() -> bool:
+    return sys.stdout.isatty()
+
+
+def cmd_html(args: argparse.Namespace) -> str:
+    files_, deck = _deck(args)
+    text = page.render(page.data(deck, files_.title))
+    if args.file in (None, '-'):
+        if args.file is None and _terminal():
+            raise Refused(
+                f'give a file to write the page to, outside the store and any hidden folder, '
+                f'e.g. `cards html ~/Documents/{files_.key}.html`; or `-` for standard output'
+            )
+        return text
+    path = Path(args.file).expanduser()
+    if path.is_dir():
+        raise Refused(f'{path} is a folder: give a file name, e.g. {path / (files_.key + ".html")}')
+    if not path.parent.is_dir():
+        raise Refused(f'no folder {path.parent}: create it, or give a file in an existing one')
+    path.write_text(text, encoding='utf-8')
+    return f'Wrote {len(deck.cards)} cards of {files_.key} to {path.resolve()}\n'
 
 
 # --- Recording ---------------------------------------------------------------------------------
@@ -431,6 +454,10 @@ def parser() -> argparse.ArgumentParser:
     )
     reader('requirements', cmd_requirements, 'requirements to decide, conflicts and gaps')
     reader('check', cmd_check, "the deck's own problems, and cards to triage")
+    cmd = commands.add_parser('html', help='the deck as one page to browse, written to a file')
+    cmd.add_argument('file', nargs='?', help='where to write it (- for standard output)')
+    deck_option(cmd)
+    cmd.set_defaults(func=cmd_html)
 
     cmd = commands.add_parser('add', help='add a card: its kind and text are enough')
     cmd.add_argument('kind', help=', '.join(model.KINDS))

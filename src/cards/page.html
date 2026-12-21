@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cards</title>
+<style>
+:root {
+  --bg: #fbfaf8; --panel: #ffffff; --ink: #1d1c1a; --muted: #6b6862; --line: #e4e1db;
+  --hover: #f2efe9; --pick: #e8eef9; --link: #1f5fbf;
+  --open: #b25e09; --parked: #6b6862; --settled: #2f7d32; --closed: #9a968f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171715; --panel: #1f1f1c; --ink: #e9e6df; --muted: #a09c94; --line: #34332f;
+    --hover: #2a2926; --pick: #243247; --link: #8ab4f8;
+    --open: #f0a24b; --parked: #a09c94; --settled: #7bc47f; --closed: #77736c;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, sans-serif;
+  display: grid; grid-template-rows: auto 1fr; }
+header { padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel);
+  display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+header h1 { font-size: 17px; margin: 0; }
+header .sub { color: var(--muted); font-size: 13px; }
+nav { display: flex; gap: 4px; }
+button, .chip { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--panel);
+  color: var(--ink); border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+button[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--pick); border-color: var(--link); }
+input[type=search] { font: inherit; font-size: 14px; padding: 4px 8px; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--bg); color: var(--ink); min-width: 260px; flex: 1; max-width: 480px; }
+main { display: grid; grid-template-columns: minmax(320px, 40%) 1fr; min-height: 0; }
+#side { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+#filters { padding: 8px 12px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px; }
+#filters:empty { display: none; }
+#filters .gap { width: 100%; height: 2px; }
+#list { overflow-y: auto; padding: 4px 0 24px; }
+#list h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+  margin: 14px 12px 4px; font-weight: 600; }
+#list h2 a { text-transform: none; letter-spacing: 0; font-size: 13px; }
+#list .note { margin: 2px 12px 8px; color: var(--muted); font-size: 13px; }
+.row { display: block; padding: 5px 12px; color: inherit; text-decoration: none; border-left: 3px solid transparent; }
+.row:hover { background: var(--hover); }
+.row.picked { background: var(--pick); border-left-color: var(--link); }
+.row .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.row .why { color: var(--muted); font-size: 13px; margin-left: 4px; }
+.row.sub { padding-left: 28px; font-size: 14px; }
+.meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.badge { font-size: 12px; font-weight: 600; }
+.c-open { color: var(--open); } .c-parked { color: var(--parked); }
+.c-settled { color: var(--settled); } .c-closed { color: var(--closed); }
+.closed .t { color: var(--closed); }
+#detail { overflow-y: auto; padding: 18px 28px 48px; }
+#detail .empty { color: var(--muted); margin-top: 40px; max-width: 60ch; }
+#detail h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+  margin: 22px 0 6px; font-weight: 600; }
+#detail .text { font-size: 18px; line-height: 1.45; margin: 6px 0 10px; max-width: 75ch; }
+#detail ul { margin: 0; padding-left: 18px; max-width: 80ch; }
+#detail li { margin: 3px 0; }
+#detail .facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; font-size: 14px; max-width: 80ch; }
+#detail .facts dt { color: var(--muted); }
+#detail .facts dd { margin: 0; }
+#detail .link { display: grid; grid-template-columns: 7.5em 1fr; gap: 8px; padding: 4px 0;
+  border-top: 1px solid var(--line); max-width: 90ch; }
+#detail .link .rel { color: var(--muted); font-size: 13px; padding-top: 2px; }
+#detail .link a { color: inherit; text-decoration: none; }
+#detail .link a:hover .t { text-decoration: underline; }
+a.id, .text a, li a, .problem a { color: var(--link); text-decoration: none; font-variant-numeric: tabular-nums; }
+code { font: 0.9em ui-monospace, monospace; background: var(--hover); padding: 0 3px; border-radius: 3px; }
+.problem { padding: 4px 12px; font-size: 14px; }
+@media (max-width: 860px) { main { grid-template-columns: 1fr; grid-template-rows: 45% 55%; }
+  #side { border-right: 0; border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="title"></h1><div class="sub" id="sub"></div></div>
+  <nav id="views"></nav>
+  <input type="search" id="q" placeholder="Search text, notes, sources, ids  ( / )" autocomplete="off">
+</header>
+<main>
+  <section id="side"><div id="filters"></div><div id="list"></div></section>
+  <section id="detail"></section>
+</main>
+<script type="application/json" id="data">/*CARDS-DATA*/null</script>
+<script>
+'use strict';
+const D = JSON.parse(document.getElementById('data').textContent);
+const byId = new Map(D.cards.map(c => [c.id, c]));
+const VIEWS = [['cards', 'Cards'], ['next', 'Next'], ['shaky', 'Shaky'], ['check', 'Check']];
+const STATES = [['unresolved', 'Unresolved'], ['settled', 'In force'], ['closed', 'Closed'], ['all', 'All']];
+const VIEW = new URLSearchParams(location.search).get('view');
+const state = { view: ['cards', 'next', 'shaky', 'check'].includes(VIEW) ? VIEW : 'cards', kinds: new Set(), states: 'unresolved', q: '', picked: null };
+
+function el(tag, props, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === 'class') node.className = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null) node.append(kid instanceof Node ? kid : String(kid));
+  return node;
+}
+
+// Card text with ids as links and `code` as code; built from text nodes only.
+function rich(text) {
+  const out = [], re = /(c-[0-9a-z]{4})\b|`([^`]+)`/g;
+  let at = 0, m;
+  while ((m = re.exec(text))) {
+    out.push(text.slice(at, m.index));
+    if (m[1] && byId.has(m[1])) out.push(el('a', { href: '#' + m[1], title: byId.get(m[1]).text }, m[1]));
+    else if (m[1]) out.push(m[1]);
+    else out.push(el('code', {}, m[2]));
+    at = re.lastIndex;
+  }
+  out.push(text.slice(at));
+  return out;
+}
+
+function plain(text) {
+  return text.split('`').map((part, n) => n % 2 ? el('code', {}, part) : part);
+}
+
+function badge(c) { return el('span', { class: 'badge c-' + c.class }, c.kind + ', ' + c.status); }
+
+function row(c, extra, sub) {
+  const r = el('a', { class: 'row' + (sub ? ' sub' : '') + (c.class === 'closed' ? ' closed' : ''),
+    href: '#' + c.id, 'data-id': c.id },
+    el('div', { class: 'meta' }, c.id, ' · ', badge(c),
+      extra && extra !== c.kind + ', ' + c.status ? el('span', { class: 'why' }, extra) : null),
+    el('div', { class: 't' }, plain(c.text)));
+  if (c.id === state.picked) r.classList.add('picked');
+  return r;
+}
+
+function matches(c) {
+  if (!state.q) return true;
+  const hay = [c.id, c.text, c.why || '', ...c.notes, ...c.sources, ...c.evidence].join('\n').toLowerCase();
+  return state.q.split(/\s+/).every(w => hay.includes(w));
+}
+
+function inState(c) {
+  if (state.states === 'all') return true;
+  if (state.states === 'unresolved') return c.class === 'open' || c.class === 'parked';
+  return c.class === state.states;
+}
+
+function header() {
+  document.getElementById('title').textContent = D.title;
+  const s = D.status, v = s.views;
+  document.getElementById('sub').textContent =
+    `${D.deck} · ${s.cards} cards · ${D.cards.filter(c => c.class === 'open' || c.class === 'parked').length} unresolved` +
+    (v.next != null ? ` · ${v.next} due before a milestone` : '') + ` · ${v.shaky} shaky · ${v.check} problems`;
+  const nav = document.getElementById('views');
+  for (const [key, label] of VIEWS) {
+    nav.append(el('button', { 'data-view': key, onclick: () => {
+      state.view = key;
+      history.replaceState(null, '', '?view=' + key + location.hash);
+      draw();
+    } }, label));
+  }
+}
+
+function filters() {
+  const box = document.getElementById('filters');
+  box.replaceChildren();
+  if (state.view !== 'cards') return;
+  for (const [key, label] of STATES) {
+    box.append(el('button', { class: 'chip', 'aria-pressed': String(state.states === key),
+      onclick: () => { state.states = key; draw(); } }, label));
+  }
+  box.append(el('div', { class: 'gap' }));
+  for (const kind of D.order) {
+    const n = D.cards.filter(c => c.kind === kind && inState(c)).length;
+    if (!n && !state.kinds.has(kind)) continue;
+    box.append(el('button', { class: 'chip', 'aria-pressed': String(state.kinds.has(kind)),
+      title: 'Click to show only this kind; click others to add them',
+      onclick: () => { state.kinds.has(kind) ? state.kinds.delete(kind) : state.kinds.add(kind); draw(); } },
+      `${kind} ${n}`));
+  }
+}
+
+function group(list, title, cards, note) {
+  const shown = cards.filter(matches);
+  if (!shown.length && state.q) return;
+  list.append(el('h2', {}, title, ` (${shown.length})`));
+  if (note) list.append(el('div', { class: 'note' }, note));
+  for (const c of shown) list.append(row(c));
+}
+
+function drawList() {
+  const list = document.getElementById('list');
+  list.replaceChildren();
+  if (state.view === 'cards') {
+    for (const kind of D.order) {
+      if (state.kinds.size && !state.kinds.has(kind)) continue;
+      const cards = D.cards.filter(c => c.kind === kind && inState(c));
+      if (cards.length) group(list, kind + 's', cards);
+    }
+  } else if (state.view === 'next') {
+    for (const m of D.next.milestones) {
+      const ms = byId.get(m.id), cards = m.cards.map(id => byId.get(id)).filter(matches);
+      if (!cards.length && state.q) continue;
+      list.append(el('h2', {}, el('a', { href: '#' + ms.id }, ms.text), ` (${cards.length})`));
+      for (const c of cards) list.append(row(c));
+    }
+    group(list, 'No milestone', D.next['no milestone'].map(id => byId.get(id)));
+  } else if (state.view === 'shaky') {
+    list.append(el('h2', {}, `In force on unsettled ground (${D.shaky.length})`));
+    for (const s of D.shaky) {
+      const c = byId.get(s.id);
+      if (!matches(c) && !s['rests on'].some(g => byId.has(g.id) && matches(byId.get(g.id)))) continue;
+      list.append(row(c));
+      for (const g of s['rests on']) if (byId.has(g.id)) list.append(row(byId.get(g.id), g.weak, true));
+      for (const id of s.conflicts) list.append(row(byId.get(id), 'conflicts', true));
+    }
+    group(list, 'Open issues and risks nothing resolves', D['nothing resolving'].map(id => byId.get(id)),
+      'No milestone is due for them and no card resolves them.');
+  } else {
+    list.append(el('h2', {}, `Problems in the deck (${D.problems.length})`));
+    if (!D.problems.length) list.append(el('div', { class: 'note' }, 'None.'));
+    for (const p of D.problems) list.append(el('div', { class: 'problem' }, rich(p)));
+    group(list, 'To triage', D['to triage'].map(id => byId.get(id)), 'Unresolved cards linked to nothing.');
+  }
+  if (!list.querySelector('.row, .problem')) list.append(el('div', { class: 'note' }, 'No cards match.'));
+}
+
+function linkRow(rel, id, same) {
+  const c = byId.get(id);
+  if (same) rel = '';
+  if (!c) return el('div', { class: 'link' }, el('div', { class: 'rel' }, rel), el('div', {}, id + ' (missing)'));
+  return el('div', { class: 'link' }, el('div', { class: 'rel' }, rel),
+    el('a', { href: '#' + id, title: c.text },
+      el('div', { class: 'meta' }, id, ' · ', badge(c)), el('div', { class: 't' }, plain(c.text))));
+}
+
+function section(box, title, items) {
+  if (!items.length) return;
+  box.append(el('h3', {}, title));
+  box.append(...items);
+}
+
+function drawDetail() {
+  const box = document.getElementById('detail');
+  box.replaceChildren();
+  const c = byId.get(state.picked);
+  if (!c) {
+    box.append(el('div', { class: 'empty' },
+      'Pick a card on the left. Ids in a card are links, and the browser\u2019s back button retraces your steps. ',
+      'Next groups what is unresolved by milestone; Shaky shows what is in force on unsettled ground; ',
+      'Check shows what the deck itself gets wrong.'));
+    return;
+  }
+  box.append(el('div', { class: 'meta' }, el('a', { class: 'id', href: '#' + c.id }, c.id), ' · ', badge(c)));
+  box.append(el('div', { class: 'text' }, rich(c.text)));
+  const facts = el('dl', { class: 'facts' });
+  const fact = (k, v) => { if (v) facts.append(el('dt', {}, k), el('dd', {}, v)); };
+  if (c.why) fact('Why ' + c.status, rich(c.why));
+  if (c.due) fact('Due before', el('a', { href: '#' + c.due }, byId.get(c.due)?.text || c.due));
+  fact('Date', c.date); fact('Checked', c.checked);
+  if (c.accept) fact('Accept when', rich(c.accept));
+  fact('Added', c.added.replace('T', ' ').replace('Z', ' UTC') + (c.by && c.by.agent ? ' by ' + c.by.agent : ''));
+  if (c.changed !== c.added) fact('Changed', c.changed.replace('T', ' ').replace('Z', ' UTC'));
+  box.append(facts);
+  const links = [...c.links].sort((a, b) => a.rel.localeCompare(b.rel));
+  section(box, `Links (${links.length})`, links.map((l, n) => linkRow(l.rel, l.to, n && links[n - 1].rel === l.rel)));
+  const incoming = [...c['linked from']].sort((a, b) => a[0].localeCompare(b[0]));
+  section(box, `Linked from (${incoming.length})`, incoming.map(([rel, id], n) => linkRow(rel, id, n && incoming[n - 1][0] === rel)));
+  if (c.kind === 'milestone') {
+    const m = D.next.milestones.find(x => x.id === c.id);
+    if (m) section(box, `Unresolved before this milestone (${m.cards.length})`, m.cards.map((id, n) => linkRow('due', id, n > 0)));
+  }
+  section(box, 'Notes', c.notes.length ? [el('ul', {}, c.notes.map(n => el('li', {}, rich(n))))] : []);
+  section(box, 'Sources', c.sources.length ? [el('ul', {}, c.sources.map(n => el('li', {}, rich(n))))] : []);
+  section(box, 'Evidence', c.evidence.length ? [el('ul', {}, c.evidence.map(n => el('li', {}, rich(n))))] : []);
+  box.scrollTop = 0;
+}
+
+function draw() {
+  for (const b of document.querySelectorAll('#views button')) b.setAttribute('aria-pressed', String(b.dataset.view === state.view));
+  filters();
+  drawList();
+  drawDetail();
+}
+
+function pick() {
+  state.picked = location.hash.slice(1) || null;
+  for (const r of document.querySelectorAll('.row.picked')) r.classList.remove('picked');
+  const r = document.querySelector(`.row[data-id="${state.picked}"]`);
+  if (r) { r.classList.add('picked'); r.scrollIntoView({ block: 'nearest' }); }
+  drawDetail();
+}
+
+let timer;
+document.getElementById('q').addEventListener('input', e => {
+  clearTimeout(timer);
+  timer = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); drawList(); }, 120);
+});
+document.addEventListener('keydown', e => {
+  const q = document.getElementById('q');
+  if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); q.select(); }
+  else if (e.key === 'Escape' && document.activeElement === q) { q.value = ''; state.q = ''; drawList(); q.blur(); }
+  else if ((e.key === 'j' || e.key === 'k') && document.activeElement !== q) {
+    const rows = [...document.querySelectorAll('#list .row')];
+    const at = rows.findIndex(r => r.dataset.id === state.picked);
+    const next = rows[Math.max(0, Math.min(rows.length - 1, at + (e.key === 'j' ? 1 : -1)))];
+    if (next) location.hash = next.dataset.id;
+  }
+});
+window.addEventListener('hashchange', pick);
+header();
+state.picked = location.hash.slice(1) || null;
+draw();
+pick();
+</script>
+</body>
+</html>

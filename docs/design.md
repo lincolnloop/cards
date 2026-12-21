@@ -157,6 +157,7 @@ cards next                                   # unresolved, by the milestone due 
 cards shaky [--days n]                       # in force, resting on something unsettled
 cards requirements                           # to decide, conflicts, gaps, test sources
 cards check                                  # the deck's own problems, and cards to triage
+cards html [<file> | -]                      # the deck as one page to browse in a browser
 
 # Configuring: the developer's
 cards deck add <key> --title '<title>' | update <key> --title | list | map <key> [<path>] | unmap
@@ -167,6 +168,10 @@ cards skills install [--agent a]... [--project [p]] [--copy] [--dir d] | show
   applies, cards refuses and lists the decks; it never guesses. Creating and mapping decks is the
   developer's, as in paper.
 - **Ids** are given as `c-7f3a`, `7f3a` or `<deck>#c-7f3a`.
+- **`html`** writes one self-contained page (`page.html` with the deck's data embedded as JSON)
+  to a file the developer names, outside the store: a browser installed as a snap can't open
+  hidden folders. It needs no server; its script builds the page from text nodes only, so nothing
+  a card says is read as markup. Without a file it refuses at a terminal, and `-` prints it.
 - **Every reading view** prints text, `--format markdown`, or `--json`. Text is wrapped to the
   terminal. Markdown is one document a person reads, renders or pastes anywhere. JSON is what an
   agent reads; it holds what the text shows, as data.

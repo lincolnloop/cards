@@ -14,6 +14,8 @@ stale by date), `requirements`, `check`, `history`, and markdown for every view.
 
 **Step 3: the skill.** The skill and `cards skills install`.
 
+**Step 4: browsing.** `cards html`: the deck as one page, browsed by following links.
+
 ## Next: a trial on real work
 
 Use a deck for real, on a migration as it continues:
