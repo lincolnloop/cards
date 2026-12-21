@@ -214,3 +214,6 @@ project, which an agent does; cards never reads a project.
    agent's translation, guided by the skill.
 7. **Personal first.** Sharing is a git repository of a deck. Teams wait until there is a need.
 8. **Standard library, plain files, no services;** under about 3,000 lines of code.
+9. **No labels or categories.** Which part of an application a card concerns is decided by the
+   reader, from its content, when reading: components change over time and stored labels drift.
+   Adding an optional field later is additive to the event log; removing one is not.

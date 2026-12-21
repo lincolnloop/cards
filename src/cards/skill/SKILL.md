@@ -80,6 +80,9 @@ Read the views as JSON and answer in plain words, naming cards by id:
 - "What's open / what stands before X": `cards next`, `cards list --kind …`.
 - "What could be wrong": `cards shaky`; then say what checking each weak ground would take.
 - "What changed": `cards list --all --since <date>`; a card's story: `cards history <id>`.
+- "Everything about the database" (or any part of the application): cards have no labels.
+  Read the cards (`cards list --all --json`) and group them by what they say, as the
+  application is now; say which cards you placed by judgement.
 - "Are the requirements consistent": `cards requirements`, then read the live requirements
   together for contradictions no link records, and propose `conflicts` links.
 - A report for a person: `--format markdown`, one document, or write it from the JSON.
