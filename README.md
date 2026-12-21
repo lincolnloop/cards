@@ -33,6 +33,43 @@ update the skill.
 The store is `$CARDS_HOME`, by default `~/.local/share/cards` (or `$XDG_DATA_HOME/cards`).
 Nothing is added to the projects you work on, unless you install the skill into one.
 
+### Optional: show the deck when a session starts
+
+An agent loads a skill when it judges the skill relevant, so a session can miss it and work
+without the deck. In Claude Code, a SessionStart hook puts the deck in front of every session
+started in a mapped folder, and stays silent everywhere else. Save this as
+`~/.claude/hooks/cards-deck.sh` and make it executable (`chmod +x`); it is a POSIX shell script,
+so it doesn't run on Windows as it is:
+
+```sh
+#!/bin/sh
+# Show this folder's cards deck at a glance. Silent when cards isn't installed or the folder has
+# no deck.
+command -v cards >/dev/null 2>&1 || exit 0
+status=$(cards status 2>/dev/null) || exit 0
+echo 'cards: this folder has a deck. Load the cards skill, read `cards next` and `cards shaky`'
+echo 'before planned work, and record questions, facts and decisions as cards as you work:'
+echo
+echo "$status"
+exit 0
+```
+
+Then add it to `~/.claude/settings.json`, alongside any hooks you already have:
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {"type": "command", "command": "~/.claude/hooks/cards-deck.sh", "timeout": 15}
+        ]
+      }
+    ]
+  }
+}
+```
+
 ## Working as a team
 
 A deck is a folder in the store, `decks/<key>/`, and that folder can be a git repository shared
